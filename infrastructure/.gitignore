@@ -1,0 +1,27 @@
+# Local .terraform directories (contains plugins and cached modules)
+.terraform/
+
+# Local state files (can contain unencrypted secrets and passwords)
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all variable files containing sensitive environment data
+*.tfvars
+*.tfvars.json
+
+# Exclude override files (used for temporary local tweaks)
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Ignore transient lock files
+.terraform.tfstate.lock.info
+
+# Ignore local CLI configuration files
+.terraformrc
+terraform.rc
