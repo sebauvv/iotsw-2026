@@ -1,3 +1,4 @@
+# STRIDE T: la regla solo puede PutItem (politica de iot_rules_role).
 # IOT RULE: GUARDAR TODO EN DYNAMODB (V2)
 resource "aws_iot_topic_rule" "store_all" {
   name        = "store_sensor_data"
@@ -13,6 +14,7 @@ resource "aws_iot_topic_rule" "store_all" {
   }
 }
 
+# STRIDE S+D: el WHERE filtra mensajes -> evita alertas falsas y flood de SMS.
 # IOT RULE: ALERTA SI HUMEDAD > UMBRAL
 resource "aws_iot_topic_rule" "alert_humidity" {
   name        = "alert_high_humidity"
@@ -27,6 +29,7 @@ resource "aws_iot_topic_rule" "alert_humidity" {
   }
 }
 
+# STRIDE R: deja trazabilidad de la actividad de las IoT Rules en CloudWatch (default ERROR).
 resource "aws_iot_logging_options" "main" {
   default_log_level = "ERROR"
   role_arn          = aws_iam_role.iot_logging_role.arn

@@ -1,3 +1,5 @@
+# STRIDE S: trust policy solo permite a iot.amazonaws.com asumir el rol.
+# STRIDE E: least privilege en politicas separadas.
 # IAM ROLE PARA IOT RULES
 resource "aws_iam_role" "iot_rules_role" {
   name = "iot-rules-role"
@@ -12,6 +14,7 @@ resource "aws_iam_role" "iot_rules_role" {
   })
 }
 
+# STRIDE T+E: solo PutItem y Publish sobre ARNs especificos (minimo privilegio).
 resource "aws_iam_role_policy" "iot_rules_policy" {
   name = "iot-rules-policy"
   role = aws_iam_role.iot_rules_role.id
@@ -33,6 +36,7 @@ resource "aws_iam_role_policy" "iot_rules_policy" {
   })
 }
 
+# STRIDE S: mismo patron de trust policy (solo iot.amazonaws.com).
 # IAM ROLE PARA IOT LOGGING
 resource "aws_iam_role" "iot_logging_role" {
   name = "iot-logging-role"
@@ -67,11 +71,14 @@ resource "aws_iam_role_policy" "iot_logging_policy" {
   })
 }
 
+# STRIDE S: identidad separada y dedicada, sin compartir credenciales con otros servicios.
 # IAM USER PARA GRAFANA
 resource "aws_iam_user" "grafana_reader" {
   name = "grafana-dynamodb-reader"
 }
 
+# STRIDE T: solo acciones de lectura (Scan/Query/GetItem/etc), sin PutItem/UpdateItem/Delete.
+# STRIDE I: Resource acotado al ARN de una sola tabla.
 resource "aws_iam_user_policy" "grafana_reader_policy" {
   name = "grafana-dynamodb-read"
   user = aws_iam_user.grafana_reader.name

@@ -4,6 +4,7 @@ variable "aws_region" {
 }
 
 variable "alert_phone_number" {
+  # STRIDE I: telefono en tfvars (no en el codigo fuente).
   type = string
 }
 
