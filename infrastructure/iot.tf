@@ -19,7 +19,7 @@ resource "aws_iot_topic_rule" "store_all" {
 resource "aws_iot_topic_rule" "alert_ph" {
   name        = "alert_low_ph"
   enabled     = true
-  sql         = "SELECT concat('ALERTA pH bajo: nivel=', CAST(ph AS VARCHAR), ' (umbral<${var.ph_threshold}), Temp:', CAST(temperature AS VARCHAR), 'C, Hum:', CAST(humidity AS VARCHAR), '%, Turb:', CAST(turbidity AS VARCHAR)) as mensaje, ph, temperature, humidity, turbidity, device, simulated, timestamp() as ts FROM 'iotswtest/pub' WHERE ph < ${var.ph_threshold}"
+  sql         = "SELECT concat('ALERTA pH bajo: nivel=', CAST(ph AS VARCHAR), ' (umbral<${var.ph_threshold}), Temp:', CAST(temperature AS VARCHAR), 'C, Turb:', CAST(turbidity AS VARCHAR)) as mensaje, ph, temperature, turbidity, device, simulated, timestamp() as ts FROM 'iotswtest/pub' WHERE ph < ${var.ph_threshold}"
   sql_version = "2016-03-23"
 
   sns {
