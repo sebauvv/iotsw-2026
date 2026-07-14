@@ -8,7 +8,7 @@ variable "alert_phone_number" {
   type = string
 }
 
-variable "humidity_threshold" {
+variable "ph_threshold" {
   type    = number
-  default = 80
+  default = 5
 }

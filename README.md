@@ -1,6 +1,6 @@
 # Sistema de monitoreo de la calidad del agua - Infraestructura IOT
 
-Infraestructura como código en AWS para un sistema IoT de monitoreo de sensores (temperatura, humedad, turbidez, pH) para la calidad del agua. Los datos llegan por MQTT a AWS IoT Core, se persisten en DynamoDB y Grafana los visualiza. Las alertas de humedad elevada se envían por SMS vía SNS.
+Infraestructura como código en AWS para un sistema IoT de monitoreo de sensores (temperatura, humedad, turbidez, pH) para la calidad del agua. Los datos llegan por MQTT a AWS IoT Core, se persisten en DynamoDB y Grafana los visualiza. Las alertas de pH bajo se envían por SMS vía SNS.
 
 ## Estructura del repositorio
 
@@ -26,7 +26,7 @@ Los archivos se dividen por servicio siguiendo la convención de Terraform: conf
 
 ```
 Device (MQTT) -> IoT Core -> Topic Rule store_all -> DynamoDB
-                           -> Topic Rule alert_humidity -> SNS -> SMS
+                           -> Topic Rule alert_ph -> SNS -> SMS
                                              -> CloudWatch Logs (auditoría)
 Grafana -> IAM User (access key) -> DynamoDB (solo lectura)
 ```
@@ -50,7 +50,7 @@ Se aplicó el framework STRIDE para identificar qué amenazas mitiga la configur
 | **T** | Grafana solo tiene acciones de lectura (`Scan`, `Query`, `GetItem`, etc.); la única escritura a DynamoDB la hace el rol `iot_rules_role` con `PutItem` (sin `Update`/`Delete`). El `SELECT` de `store_all` filtra explícitamente los campos persistidos. | `iam.tf:75-77`, `iam.tf:15-16`, `iot.tf:1-2` |
 | **R** | `aws_iot_logging_options` envía eventos de IoT Core a CloudWatch. `aws_cloudwatch_log_group` dedicado retiene los logs. SNS registra publicadores en CloudTrail. | `iot.tf:30`, `cloudwatch.tf:1-2`, `sns.tf:1-3` |
 | **I** | Output `grafana_secret_key` con `sensitive = true`. Permisos de Grafana acotados al ARN de una sola tabla. Endpoint SMS y teléfono definidos por variable, no hardcoded. | `outputs.tf:7-8`, `iam.tf:75-77`, `sns.tf:8`, `variables.tf:3-4` |
-| **D** | DynamoDB en `PAY_PER_REQUEST` (auto-escala ante picos). TTL habilitado para evitar crecimiento ilimitado de la tabla. El `WHERE` de `alert_humidity` evita flood de SMS. | `dynamodb.tf:3`, `dynamodb.tf:18`, `iot.tf:16-17` |
+| **D** | DynamoDB en `PAY_PER_REQUEST` (auto-escala ante picos). TTL habilitado para evitar crecimiento ilimitado de la tabla. El `WHERE` de `alert_ph` evita flood de SMS. | `dynamodb.tf:3`, `dynamodb.tf:18`, `iot.tf:16-17` |
 | **E** | Cada identidad tiene una política separada con el mínimo privilegio necesario: `iot_rules_role` (PutItem + Publish), `iot_logging_role` (logs:*), `grafana_reader` (solo lectura). Ninguna tiene permisos de admin ni `*` en acciones de escritura. | `iam.tf` (todos los recursos) |
 
 ## Comandos

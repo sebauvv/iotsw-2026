@@ -15,17 +15,16 @@ resource "aws_iot_topic_rule" "store_all" {
 }
 
 # STRIDE S+D: el WHERE filtra mensajes -> evita alertas falsas y flood de SMS.
-# IOT RULE: ALERTA SI HUMEDAD > UMBRAL
-resource "aws_iot_topic_rule" "alert_humidity" {
-  name        = "alert_high_humidity"
+# IOT RULE: ALERTA SI pH BAJO (< UMBRAL)
+resource "aws_iot_topic_rule" "alert_ph" {
+  name        = "alert_low_ph"
   enabled     = true
-  sql         = "SELECT * FROM 'iotswtest/pub' WHERE humidity > ${var.humidity_threshold}"
+  sql         = "SELECT concat('ALERTA pH bajo: nivel=', CAST(ph AS VARCHAR), ' (umbral<${var.ph_threshold}), Temp:', CAST(temperature AS VARCHAR), 'C, Hum:', CAST(humidity AS VARCHAR), '%, Turb:', CAST(turbidity AS VARCHAR)) as mensaje, ph, temperature, humidity, turbidity, device, simulated, timestamp() as ts FROM 'iotswtest/pub' WHERE ph < ${var.ph_threshold}"
   sql_version = "2016-03-23"
 
   sns {
-    target_arn     = aws_sns_topic.water_alerts.arn
-    role_arn       = aws_iam_role.iot_rules_role.arn
-    message_format = "RAW"
+    target_arn = aws_sns_topic.water_alerts.arn
+    role_arn   = aws_iam_role.iot_rules_role.arn
   }
 }
 
